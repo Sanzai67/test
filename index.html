@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLI Builds — Torchlight Infinite Build Planner</title>
+<style>
+  :root {
+    --bg: #0e0f13;
+    --bg2: #16181f;
+    --bg3: #1e2029;
+    --bg4: #252733;
+    --border: #2e3145;
+    --border2: #3d4060;
+    --accent: #e87c2a;
+    --accent2: #f0a050;
+    --accent-glow: rgba(232,124,42,0.15);
+    --text: #e8e9ef;
+    --text2: #9a9db8;
+    --text3: #5c5f7a;
+    --blue: #4a8ff0;
+    --purple: #9b6cf0;
+    --teal: #3dcfb0;
+    --red: #e84a4a;
+    --green: #4ac87a;
+    --gold: #f0c040;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 24px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-size: 18px; font-weight: 700; color: var(--accent);
+    display: flex; align-items: center; gap: 8px; text-decoration: none;
+    letter-spacing: -0.3px;
+  }
+  .logo-icon { width: 28px; height: 28px; background: var(--accent); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .nav-links { display: flex; gap: 4px; margin-left: 8px; }
+  .nav-link {
+    color: var(--text2); text-decoration: none; font-size: 14px;
+    padding: 6px 12px; border-radius: 6px; transition: all 0.15s;
+  }
+  .nav-link:hover, .nav-link.active { background: var(--bg3); color: var(--text); }
+  .nav-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: none; padding: 7px 16px;
+    border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-ghost {
+    background: transparent; color: var(--text2); border: 1px solid var(--border2);
+    padding: 6px 14px; border-radius: 7px; font-size: 13px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .season-badge {
+    background: var(--accent-glow); border: 1px solid var(--accent);
+    color: var(--accent); font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px;
+  }
+
+  /* HERO SECTION */
+  .hero-bar {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; gap: 16px;
+  }
+  .hero-bar h1 { font-size: 15px; font-weight: 600; color: var(--text2); }
+  .hero-bar span { color: var(--text3); font-size: 13px; }
+
+  /* LAYOUT */
+  .app { display: flex; height: calc(100vh - 56px); overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px; min-width: 240px; background: var(--bg2);
+    border-right: 1px solid var(--border); overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .sidebar-section { padding: 12px; border-bottom: 1px solid var(--border); }
+  .sidebar-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text3); margin-bottom: 8px; padding: 0 4px; }
+  .hero-list { display: flex; flex-direction: column; gap: 2px; }
+  .hero-btn {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .hero-btn:hover { background: var(--bg3); }
+  .hero-btn.active { background: var(--bg4); border-color: var(--accent); }
+  .hero-avatar {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0; border: 1px solid transparent;
+  }
+  .hero-info { flex: 1; min-width: 0; }
+  .hero-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .hero-class { font-size: 11px; color: var(--text3); }
+  .hero-btn.active .hero-name { color: var(--accent); }
+
+  /* MAIN AREA */
+  .main { flex: 1; overflow-y: auto; background: var(--bg); }
+
+  /* TABS */
+  .tabs {
+    display: flex; padding: 0 24px; border-bottom: 1px solid var(--border);
+    background: var(--bg2); gap: 0;
+  }
+  .tab {
+    padding: 14px 18px; font-size: 13px; font-weight: 500;
+    color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.15s; margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* CONTENT */
+  .content { padding: 24px; }
+
+  /* BUILDER GRID */
+  .builder-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+  /* SKILL SECTION */
+  .section-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .section-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .section-subtitle { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* SKILL SLOTS */
+  .skill-slots { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .skill-slot {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .skill-slot:hover { border-color: var(--border2); background: var(--bg4); }
+  .skill-slot.filled { border-color: var(--border2); }
+  .skill-slot.filled:hover { border-color: var(--accent); }
+  .skill-icon {
+    width: 44px; height: 44px; border-radius: 8px;
+    background: var(--bg4); border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .skill-icon.empty { opacity: 0.3; }
+  .skill-details { flex: 1; min-width: 0; }
+  .skill-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .skill-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 4px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .tag-fire { background: rgba(232,80,40,0.2); color: #f06040; border: 1px solid rgba(232,80,40,0.3); }
+  .tag-cold { background: rgba(70,150,230,0.2); color: #70b0f0; border: 1px solid rgba(70,150,230,0.3); }
+  .tag-lightning { background: rgba(250,200,50,0.2); color: #f0c840; border: 1px solid rgba(250,200,50,0.3); }
+  .tag-physical { background: rgba(180,140,80,0.2); color: #c0a060; border: 1px solid rgba(180,140,80,0.3); }
+  .tag-spell { background: rgba(155,108,240,0.2); color: #b080f0; border: 1px solid rgba(155,108,240,0.3); }
+  .tag-attack { background: rgba(220,60,60,0.2); color: #e07070; border: 1px solid rgba(220,60,60,0.3); }
+  .tag-summon { background: rgba(61,207,176,0.2); color: #50d0b0; border: 1px solid rgba(61,207,176,0.3); }
+  .tag-aoe { background: rgba(232,124,42,0.2); color: #f09050; border: 1px solid rgba(232,124,42,0.3); }
+  .skill-level {
+    font-size: 11px; color: var(--text3); display: flex;
+    align-items: center; gap: 4px; flex-shrink: 0;
+  }
+  .lv-badge {
+    background: var(--bg4); border: 1px solid var(--border2);
+    color: var(--gold); font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .empty-slot-text { color: var(--text3); font-size: 13px; font-style: italic; }
+
+  /* SUPPORT GEMS */
+  .support-row {
+    display: flex; gap: 6px; padding: 8px 14px 12px;
+    flex-wrap: wrap;
+  }
+  .support-gem {
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: 6px; padding: 5px 10px;
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .support-gem:hover { border-color: var(--accent); color: var(--accent); }
+  .support-gem .gem-icon { font-size: 12px; }
+  .add-support {
+    background: transparent; border: 1px dashed var(--border2);
+    border-radius: 6px; padding: 5px 10px; font-size: 11px;
+    color: var(--text3); cursor: pointer; transition: all 0.15s;
+  }
+  .add-support:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* STATS PANEL */
+  .stats-panel { display: flex; flex-direction: column; gap: 14px; }
+  .stat-block {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .stat-group { padding: 12px 16px; }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid var(--border);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 12px; color: var(--text2); }
+  .stat-value { font-size: 13px; font-weight: 600; color: var(--text); }
+  .stat-value.orange { color: var(--accent2); }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.purple { color: var(--purple); }
+
+  /* TALENT TREE PREVIEW */
+  .talent-preview { padding: 16px; }
+  .talent-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .talent-node {
+    aspect-ratio: 1; border-radius: 8px;
+    background: var(--bg4); border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .talent-node:hover { border-color: var(--border2); transform: scale(1.05); }
+  .talent-node.allocated { border-color: var(--accent); background: var(--accent-glow); }
+  .talent-node.notable {
+    background: var(--bg4); border: 2px solid var(--gold);
+  }
+  .talent-node.notable.allocated { background: rgba(240,192,64,0.15); }
+  .talent-node.keystone {
+    border-radius: 50%; border: 2px solid var(--purple);
+    background: rgba(155,108,240,0.1);
+  }
+  .talent-node.keystone.allocated { background: rgba(155,108,240,0.25); }
+
+  /* GEAR */
+  .gear-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    padding: 14px;
+  }
+  .gear-slot {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    transition: all 0.15s; min-height: 80px; justify-content: center;
+  }
+  .gear-slot:hover { border-color: var(--border2); }
+  .gear-slot.filled { border-color: var(--border2); }
+  .gear-slot-icon { font-size: 22px; opacity: 0.7; }
+  .gear-slot-name { font-size: 10px; color: var(--text3); text-align: center; }
+  .gear-slot-item { font-size: 11px; color: var(--gold); text-align: center; font-weight: 600; }
+  .gear-slot-affix { font-size: 10px; color: var(--blue); text-align: center; }
+  .rarity-normal { color: var(--text2); }
+  .rarity-magic { color: var(--blue); }
+  .rarity-rare { color: var(--gold); }
+  .rarity-legendary { color: var(--accent2); }
+
+  /* HERO OVERVIEW */
+  .hero-overview {
+    display: flex; align-items: center; gap: 20px;
+    padding: 20px 24px; background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-portrait {
+    width: 64px; height: 64px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; flex-shrink: 0; border: 2px solid var(--border2);
+  }
+  .hero-meta { flex: 1; }
+  .hero-meta h2 { font-size: 20px; font-weight: 700; }
+  .hero-meta .class-name {
+    font-size: 13px; color: var(--text2); margin-top: 2px;
+  }
+  .hero-meta .build-desc {
+    font-size: 12px; color: var(--text3); margin-top: 6px; max-width: 400px;
+  }
+  .hero-stats-quick {
+    display: flex; gap: 16px;
+  }
+  .qstat { text-align: center; }
+  .qstat-val { font-size: 18px; font-weight: 700; color: var(--text); }
+  .qstat-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+  .qstat-val.orange { color: var(--accent2); }
+  .qstat-val.blue { color: var(--blue); }
+  .qstat-val.green { color: var(--green); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 14px; width: 540px; max-width: 95vw;
+    max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .modal-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 6px; background: var(--bg3);
+    border: 1px solid var(--border); color: var(--text2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { border-color: var(--red); color: var(--red); }
+  .modal-body { padding: 16px 20px; overflow-y: auto; }
+  .skill-picker-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  .skill-pick-btn {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    transition: all 0.15s; text-align: center;
+  }
+  .skill-pick-btn:hover { border-color: var(--accent); background: var(--bg4); }
+  .skill-pick-btn .sp-icon { font-size: 24px; }
+  .skill-pick-btn .sp-name { font-size: 11px; font-weight: 600; color: var(--text); }
+  .skill-pick-btn .sp-type { font-size: 10px; color: var(--text3); }
+
+  /* SEARCH */
+  .search-bar {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; color: var(--text);
+    font-size: 13px; margin-bottom: 12px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-bar:focus { border-color: var(--accent); }
+  .search-bar::placeholder { color: var(--text3); }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: absolute; bottom: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%); background: var(--bg4);
+    border: 1px solid var(--border2); border-radius: 8px;
+    padding: 8px 12px; font-size: 12px; color: var(--text);
+    white-space: nowrap; z-index: 50; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s; min-width: 120px;
+    text-align: center;
+  }
+  .talent-node:hover .tooltip { opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* SHARE BAR */
+  .share-bar {
+    display: flex; gap: 8px; padding: 12px 24px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .build-name-input {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; color: var(--text);
+    font-size: 14px; font-weight: 600; outline: none; width: 280px;
+    transition: border-color 0.15s;
+  }
+  .build-name-input:focus { border-color: var(--accent); }
+  .viability {
+    display: flex; gap: 4px; margin-left: 8px;
+  }
+  .via-badge {
+    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 5px;
+    cursor: pointer; border: 1px solid transparent; transition: all 0.15s;
+  }
+  .via-badge:hover { border-color: var(--border2); }
+  .via-badge.active-via { border: 1px solid; }
+  .via-hc { color: #e84a4a; } .via-hc.active-via { border-color: #e84a4a; background: rgba(232,74,74,0.1); }
+  .via-sc { color: #4ac87a; } .via-sc.active-via { border-color: #4ac87a; background: rgba(74,200,122,0.1); }
+  .via-ssf { color: var(--blue); } .via-ssf.active-via { border-color: var(--blue); background: rgba(74,143,240,0.1); }
+  .tier-select {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    outline: none; margin-left: auto;
+  }
+  .tier-select option { background: var(--bg3); }
+
+  /* PAGE — BUILDS BROWSER */
+  .builds-page { padding: 24px; }
+  .builds-filters {
+    display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
+  }
+  .filter-select {
+    background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 7px 12px;
+    font-size: 13px; cursor: pointer; outline: none;
+  }
+  .filter-select option { background: var(--bg2); }
+  .filter-search {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 14px; color: var(--text);
+    font-size: 13px; outline: none; width: 220px; transition: border-color 0.15s;
+  }
+  .filter-search:focus { border-color: var(--accent); }
+  .filter-search::placeholder { color: var(--text3); }
+  .builds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .build-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; cursor: pointer;
+    transition: all 0.15s; display: flex; flex-direction: column; gap: 10px;
+  }
+  .build-card:hover { border-color: var(--accent); background: var(--bg3); }
+  .build-card-top { display: flex; align-items: center; gap: 12px; }
+  .build-card-avatar {
+    width: 46px; height: 46px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+    border: 1px solid var(--border2);
+  }
+  .build-card-meta { flex: 1; min-width: 0; }
+  .build-card-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .build-card-class { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .build-card-skills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .build-card-skill { font-size: 20px; }
+  .build-card-stats { display: flex; gap: 12px; }
+  .build-stat { font-size: 12px; color: var(--text2); }
+  .build-stat span { color: var(--text); font-weight: 600; }
+  .build-card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .rating { color: var(--gold); font-size: 12px; font-weight: 600; }
+  .views { font-size: 11px; color: var(--text3); }
+  .diff-badge {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .diff-easy { background: rgba(74,200,122,0.15); color: var(--green); }
+  .diff-medium { background: rgba(240,192,64,0.15); color: var(--gold); }
+  .diff-hard { background: rgba(232,74,74,0.15); color: var(--red); }
+
+  /* PACTSPIRIT */
+  .pact-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 14px; }
+  .pact-slot {
+    background: var(--bg3); border: 1px dashed var(--border2);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column;
+    align-items: center; gap: 6px; cursor: pointer; transition: all 0.15s;
+    text-align: center; min-height: 90px; justify-content: center;
+  }
+  .pact-slot:hover { border-color: var(--accent); }
+  .pact-slot.filled { border-style: solid; border-color: var(--purple); }
+  .pact-icon { font-size: 26px; }
+  .pact-name { font-size: 11px; font-weight: 600; color: var(--purple); }
+  .pact-bonus { font-size: 10px; color: var(--text3); }
+
+  /* HIDDEN */
+  .page { display: none; }
+  .page.active { display: block; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">🔥</div>
+    TLI Builds
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="#" onclick="showPage('builder')">Build Planner</a>
+    <a class="nav-link" href="#" onclick="showPage('builds')">Browse Builds</a>
+    <a class="nav-link" href="#" onclick="showPage('tier')">Tier List</a>
+    <a class="nav-link" href="#">News</a>
+  </div>
+  <div class="nav-right">
+    <span class="season-badge">SS8 Sandlord</span>
+    <button class="btn-ghost" onclick="showPage('builds')">Browse Builds</button>
+    <button class="btn-primary" onclick="showPage('builder')">+ New Build</button>
+  </div>
+</nav>
+
+<!-- ======= BUILDER PAGE ======= -->
+<div id="page-builder" class="page active">
+  <div class="share-bar">
+    <input class="build-name-input" id="build-name" value="Frostfire Gemma — Ice Storm" placeholder="Build name…">
+    <div class="viability">
+      <span class="via-badge via-sc active-via" onclick="toggleVia(this)">SC</span>
+      <span class="via-badge via-hc" onclick="toggleVia(this)">HC</span>
+      <span class="via-badge via-ssf" onclick="toggleVia(this)">SSF</span>
+    </div>
+    <select class="tier-select">
+      <option>S Tier</option><option>A Tier</option><option>B Tier</option><option>C Tier</option>
+    </select>
+    <button class="btn-primary" style="margin-left:8px" onclick="alert('Build link copied to clipboard!')">Share Build</button>
+  </div>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Hero</div>
+        <div class="hero-list" id="hero-list">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Class Trait</div>
+        <div id="trait-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Level</div>
+        <div style="padding:4px;display:flex;align-items:center;gap:10px;">
+          <input type="range" min="1" max="100" value="80" id="char-level" style="flex:1;"
+            oninput="document.getElementById('level-out').textContent=this.value">
+          <span id="level-out" style="font-size:14px;font-weight:600;color:var(--accent);min-width:28px;">80</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="hero-overview" id="hero-overview"></div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-skills')">Skills & Gems</div>
+        <div class="tab" onclick="switchTab(this,'tab-talents')">Talents</div>
+        <div class="tab" onclick="switchTab(this,'tab-gear')">Gear</div>
+        <div class="tab" onclick="switchTab(this,'tab-pact')">Pactspirits</div>
+      </div>
+
+      <!-- SKILLS TAB -->
+      <div id="tab-skills" class="content">
+        <div class="builder-grid">
+          <div>
+            <!-- Active Skills -->
+            <div class="section-card" style="margin-bottom:16px;">
+              <div class="section-header">
+                <div>
+                  <div class="section-title">Active Skills</div>
+                  <div class="section-subtitle">Up to 6 active skills — link support gems to each</div>
+                </div>
+                <button class="btn-ghost" style="font-size:11px;" onclick="openSkillModal(-1)">+ Add All</button>
+              </div>
+              <div class="skill-slots" id="skill-slots"></div>
+            </div>
+            <!-- Passive Skills -->
+            <div class="section-card">
+              <div class="section-header">
+                <div>
+                  <div class="section-title">Passive Skills</div>
+                  <div class="section-subtitle">Utility and buff passives</div>
+                </div>
+              </div>
+              <div class="skill-slots" id="passive-slots"></div>
+            </div>
+          </div>
+          <!-- STATS -->
+          <div class="stats-panel" id="stats-panel"></div>
+        </div>
+      </div>
+
+      <!-- TALENTS TAB -->
+      <div id="tab-talents" style="display:none;" class="content">
+        <div class="builder-grid">
+          <div class="section-card">
+            <div class="section-header">
+              <div>
+                <div class="section-title">Talent Tree</div>
+                <div class="section-subtitle">Click nodes to allocate — 90 points available at level 80</div>
+              </div>
+              <div style="font-size:12px;color:var(--text3);" id="talent-pts">0 / 90 points used</div>
+            </div>
+            <div class="talent-preview" id="talent-tree"></div>
+          </div>
+          <div class="stats-panel" id="stats-panel-talents"></div>
+        </div>
+      </div>
+
+      <!-- GEAR TAB -->
+      <div id="tab-gear" style="display:none;" class="content">
+        <div class="builder-grid">
+          <div class="section-card">
+            <div class="section-header">
+              <div class="section-title">Equipment</div>
+              <div class="section-subtitle">Click a slot to pick an item or paste stats</div>
+            </div>
+            <div class="gear-grid" id="gear-grid"></div>
+          </div>
+          <div class="stats-panel" id="stats-panel-gear"></div>
+        </div>
+      </div>
+
+      <!-- PACT TAB -->
+      <div id="tab-pact" style="display:none;" class="content">
+        <div class="builder-grid">
+          <div class="section-card">
+            <div class="section-header">
+              <div class="section-title">Pactspirits</div>
+              <div class="section-subtitle">Spirit companions that grant passive bonuses</div>
+            </div>
+            <div class="pact-grid" id="pact-grid"></div>
+          </div>
+          <div class="stats-panel" id="stats-panel-pact"></div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app -->
+</div>
+
+<!-- ======= BUILDS PAGE ======= -->
+<div id="page-builds" class="page">
+  <div class="builds-page">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <h2 style="font-size:20px;font-weight:700;">Community Builds</h2>
+      <span style="font-size:13px;color:var(--text3);">SS8 Sandlord Season</span>
+    </div>
+    <div class="builds-filters">
+      <input class="filter-search" placeholder="Search builds…">
+      <select class="filter-select"><option>All Heroes</option><option>Rehan</option><option>Gemma</option><option>Carino</option><option>Youga</option><option>Moto</option><option>Thea</option><option>Iris</option></select>
+      <select class="filter-select"><option>All Types</option><option>Melee</option><option>Spell</option><option>Ranged</option><option>Summoner</option></select>
+      <select class="filter-select"><option>Sort: Highest Rated</option><option>Sort: Newest</option><option>Sort: Most Viewed</option></select>
+    </div>
+    <div class="builds-grid" id="builds-grid"></div>
+  </div>
+</div>
+
+<!-- ======= TIER LIST PAGE ======= -->
+<div id="page-tier" class="page">
+  <div class="builds-page">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <h2 style="font-size:20px;font-weight:700;">Build Tier List</h2>
+      <span style="font-size:13px;color:var(--text3);">SS8 Sandlord — Endgame / Mapping</span>
+    </div>
+    <div id="tier-list-content"></div>
+  </div>
+</div>
+
+<!-- SKILL MODAL -->
+<div class="modal-overlay" id="skill-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Choose Skill</div>
+      <div class="modal-close" onclick="closeModal()">✕</div>
+    </div>
+    <div class="modal-body">
+      <input class="search-bar" placeholder="Search skills…" id="skill-search" oninput="filterSkills()">
+      <div class="skill-picker-grid" id="skill-picker-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HEROES = [
+  { id:'rehan',  name:'Rehan',  label:'Berserker',   icon:'⚔️',  color:'#c04040', bg:'rgba(192,64,64,0.15)', traits:['Berserker','Runic Blade'], stats:{str:28,dex:14,int:8} },
+  { id:'gemma',  name:'Gemma',  label:'Frostfire',   icon:'❄️',  color:'#4090d0', bg:'rgba(64,144,208,0.15)', traits:['Frostfire','Ember Wing'], stats:{str:8,dex:12,int:30} },
+  { id:'carino', name:'Carino', label:'Divineshot',  icon:'🔫',  color:'#c0a040', bg:'rgba(192,160,64,0.15)', traits:['Divineshot','Lethal Flash'], stats:{str:10,dex:30,int:10} },
+  { id:'youga',  name:'Youga',  label:'Spacetime',   icon:'🌀',  color:'#9060c0', bg:'rgba(144,96,192,0.15)', traits:['Spacetime Witness','Spacetime Elapse'], stats:{str:8,dex:14,int:28} },
+  { id:'moto',   name:'Moto',   label:'Commander',   icon:'🤖',  color:'#40a080', bg:'rgba(64,160,128,0.15)', traits:['Commander','Warrior'], stats:{str:20,dex:20,int:10} },
+  { id:'thea',   name:'Thea',   label:'Mage',        icon:'🔮',  color:'#8060e0', bg:'rgba(128,96,224,0.15)', traits:['Spellweaver'], stats:{str:6,dex:8,int:36} },
+  { id:'iris',   name:'Iris',   label:'Gunslinger',  icon:'💥',  color:'#d07030', bg:'rgba(208,112,48,0.15)', traits:['Ranger','Tracker'], stats:{str:10,dex:32,int:8} },
+];
+
+const SKILLS_BY_HERO = {
+  rehan: [
+    { id:'s1', name:'Whirlwind', icon:'🌀', tags:['physical','attack','aoe'] },
+    { id:'s2', name:'Seismic Slam', icon:'💥', tags:['physical','attack'] },
+    { id:'s3', name:'Battle Cry', icon:'📣', tags:['physical'] },
+    { id:'s4', name:'Savage Leap', icon:'⚡', tags:['physical','attack'] },
+    { id:'s5', name:'Rune Slash', icon:'✨', tags:['physical','attack'] },
+    { id:'s6', name:'Warcry Aura', icon:'🔊', tags:['physical'] },
+    { id:'s7', name:'Berserker Rage', icon:'😤', tags:['physical'] },
+    { id:'s8', name:'Ground Shatter', icon:'💢', tags:['physical','attack','aoe'] },
+  ],
+  gemma: [
+    { id:'s1', name:'Ice Storm', icon:'🌨️', tags:['cold','spell','aoe'] },
+    { id:'s2', name:'Frost Nova', icon:'❄️', tags:['cold','spell','aoe'] },
+    { id:'s3', name:'Fireball', icon:'🔥', tags:['fire','spell'] },
+    { id:'s4', name:'Flame Burst', icon:'💥', tags:['fire','spell','aoe'] },
+    { id:'s5', name:'Ice Bond', icon:'🧊', tags:['cold','spell'] },
+    { id:'s6', name:'Fire Shield', icon:'🛡️', tags:['fire'] },
+    { id:'s7', name:'Blizzard', icon:'🌪️', tags:['cold','spell','aoe'] },
+    { id:'s8', name:'Fusion Surge', icon:'⚡', tags:['fire','cold','spell'] },
+  ],
+  carino: [
+    { id:'s1', name:'Bullet Storm', icon:'💨', tags:['physical','attack'] },
+    { id:'s2', name:'Rain of Arrows', icon:'🏹', tags:['physical','attack','aoe'] },
+    { id:'s3', name:'Mark Target', icon:'🎯', tags:['physical'] },
+    { id:'s4', name:'Explosive Shot', icon:'💥', tags:['physical','attack','aoe'] },
+    { id:'s5', name:'Evil Ouroboros', icon:'🐍', tags:['physical','attack'] },
+    { id:'s6', name:'Lethal Flash', icon:'⚡', tags:['lightning','attack'] },
+    { id:'s7', name:'Scatter Shot', icon:'🔀', tags:['physical','attack','aoe'] },
+    { id:'s8', name:'Piercing Round', icon:'➡️', tags:['physical','attack'] },
+  ],
+  youga: [
+    { id:'s1', name:'Time Stop', icon:'⏱️', tags:['spell','aoe'] },
+    { id:'s2', name:'Void Rift', icon:'🌀', tags:['lightning','spell'] },
+    { id:'s3', name:'Ice Bond', icon:'🧊', tags:['cold','spell'] },
+    { id:'s4', name:'Temporal Strike', icon:'⏩', tags:['spell'] },
+    { id:'s5', name:'Elapse Slash', icon:'✂️', tags:['physical','attack'] },
+    { id:'s6', name:'Space Shatter', icon:'💢', tags:['spell','aoe'] },
+    { id:'s7', name:'DOT Spiral', icon:'🔄', tags:['spell','aoe'] },
+    { id:'s8', name:'Reaping', icon:'💀', tags:['spell'] },
+  ],
+  moto: [
+    { id:'s1', name:'Summon Machine Guard', icon:'🤖', tags:['summon'] },
+    { id:'s2', name:'Summon Spider Tank', icon:'🕷️', tags:['summon'] },
+    { id:'s3', name:'Machine Army', icon:'⚙️', tags:['summon','aoe'] },
+    { id:'s4', name:'Overload', icon:'⚡', tags:['lightning'] },
+    { id:'s5', name:'Shield Bash', icon:'🛡️', tags:['physical','attack'] },
+    { id:'s6', name:'Command Aura', icon:'📡', tags:['physical'] },
+    { id:'s7', name:'Drone Strike', icon:'🚁', tags:['physical','attack','aoe'] },
+    { id:'s8', name:'Repair Protocol', icon:'🔧', tags:['summon'] },
+  ],
+  thea: [
+    { id:'s1', name:'Arcane Blast', icon:'✨', tags:['spell','aoe'] },
+    { id:'s2', name:'Mana Surge', icon:'💠', tags:['spell'] },
+    { id:'s3', name:'Void Orb', icon:'🔮', tags:['spell'] },
+    { id:'s4', name:'Ley Line', icon:'🌐', tags:['spell','aoe'] },
+    { id:'s5', name:'Arcane Wall', icon:'🧱', tags:['spell'] },
+    { id:'s6', name:'Ethereal Form', icon:'👻', tags:['spell'] },
+    { id:'s7', name:'Astral Ray', icon:'⭐', tags:['spell','aoe'] },
+    { id:'s8', name:'Weave Chaos', icon:'🎭', tags:['spell','aoe'] },
+  ],
+  iris: [
+    { id:'s1', name:'Dual Pistols', icon:'🔫', tags:['physical','attack'] },
+    { id:'s2', name:'Hunter\'s Mark', icon:'🎯', tags:['physical'] },
+    { id:'s3', name:'Rapid Fire', icon:'💥', tags:['physical','attack'] },
+    { id:'s4', name:'Explosive Trap', icon:'💣', tags:['physical','aoe'] },
+    { id:'s5', name:'Shadow Step', icon:'👤', tags:['physical'] },
+    { id:'s6', name:'Snipe', icon:'🎪', tags:['physical','attack'] },
+    { id:'s7', name:'Rain of Bullets', icon:'💦', tags:['physical','attack','aoe'] },
+    { id:'s8', name:'Critical Eye', icon:'👁️', tags:['physical'] },
+  ],
+};
+
+const SUPPORT_GEMS = ['Added Fire','More Duration','Chain Support','Faster Cast','Concentrated Effect','Void Manipulation','Fork Support','Combustion','Echo','Pierce'];
+const PACTSPIRITS = [
+  { name:'Ember Fox', icon:'🦊', bonus:'+15% Fire Dmg', rarity:'rare' },
+  { name:'Frost Wolf', icon:'🐺', bonus:'+20% Cold Res', rarity:'rare' },
+  { name:'Thunder Eagle', icon:'🦅', bonus:'+18% Atk Speed', rarity:'legendary' },
+  { name:'Shadow Cat', icon:'🐈', bonus:'+25% Crit Chance', rarity:'legendary' },
+  { name:'Iron Golem', icon:'🗿', bonus:'+30% Armor', rarity:'rare' },
+  { name:'Void Sprite', icon:'👾', bonus:'+22% Spell Dmg', rarity:'legendary' },
+];
+
+const GEAR_SLOTS = [
+  { name:'Helmet', icon:'⛑️' },
+  { name:'Chest', icon:'🧥' },
+  { name:'Gloves', icon:'🧤' },
+  { name:'Boots', icon:'👢' },
+  { name:'Weapon', icon:'⚔️' },
+  { name:'Off-hand', icon:'🛡️' },
+  { name:'Amulet', icon:'📿' },
+  { name:'Ring 1', icon:'💍' },
+  { name:'Ring 2', icon:'💍' },
+  { name:'Belt', icon:'🎗️' },
+  { name:'Relic 1', icon:'🔮' },
+  { name:'Relic 2', icon:'⚗️' },
+];
+
+const GEAR_ITEMS = {
+  rehan: [null,{name:'Titan Plate',rarity:'legendary',affixes:'+1400 Armor'},{name:'Warlord Grips',rarity:'rare',affixes:'+18% Melee Dmg'},null,{name:'Soul Cleaver',rarity:'legendary',affixes:'+320% Phys Dmg'},null,null,null,null,null,null,null],
+  gemma: [{name:'Frozen Crown',rarity:'legendary',affixes:'+45% Cold Spell Dmg'},{name:'Blizzard Shroud',rarity:'rare',affixes:'+280 Int'},{name:'Frostweave Gloves',rarity:'rare',affixes:'+22% Cast Speed'},null,{name:'Glacial Staff',rarity:'legendary',affixes:'+340% Spell Dmg'},{name:'Frozen Tome',rarity:'rare',affixes:'+160 Max Mana'},null,{name:'Permafrost Ring',rarity:'rare',affixes:'+18% Cold Res'},null,null,null,null],
+  carino: [null,null,null,{name:'Phantom Treads',rarity:'rare',affixes:'+25% Move Speed'},null,null,{name:'Eagle Eye',rarity:'legendary',affixes:'+35% Projectile Dmg'},null,null,null,null,null],
+  youga: [],moto:[],thea:[],iris:[],
+};
+
+const SAMPLE_BUILDS = [
+  { hero:'gemma', name:'Ice Storm Nuke', class:'Frostfire', skills:['🌨️','❄️','🧊','💥'], rating:'9.4', views:'12.4k', diff:'medium', tier:'S', desc:'Massive AoE cold damage. Melts everything with Blizzard combo.' },
+  { hero:'rehan', name:'Whirlwind Berserker', class:'Berserker', skills:['🌀','💥','⚡','😤'], rating:'9.1', views:'18.2k', diff:'easy', tier:'S', desc:'Classic spin-to-win. Best mapper in the game right now.' },
+  { hero:'moto', name:'Full Bot Army', class:'Commander', skills:['🤖','🕷️','⚙️','📡'], rating:'8.7', views:'7.1k', diff:'easy', tier:'A', desc:'Let your bots do the work. Chill summoner playstyle.' },
+  { hero:'carino', name:'Bullet Storm Carry', class:'Divineshot', skills:['💨','🎯','💥','⚡'], rating:'8.9', views:'9.8k', diff:'hard', tier:'A', desc:'Highest single-target DPS. Fragile — needs practice.' },
+  { hero:'youga', name:'DOT Spiral Melt', class:'Spacetime Elapse', skills:['🔄','💀','✂️','⏱️'], rating:'8.2', views:'5.5k', diff:'hard', tier:'B', desc:'Stack damage over time and watch health bars melt.' },
+  { hero:'thea', name:'Arcane Obliterator', class:'Spellweaver', skills:['✨','🔮','🌐','⭐'], rating:'8.5', views:'6.3k', diff:'medium', tier:'A', desc:'High investment but absurd spell damage ceiling.' },
+  { hero:'iris', name:'Rapid Fire Glass Cannon', class:'Ranger', skills:['🔫','🎯','💥','💣'], rating:'8.0', views:'4.2k', diff:'hard', tier:'B', desc:'Punishing if you misplay but incredibly satisfying.' },
+  { hero:'gemma', name:'Fire Flame Burst', class:'Ember Wing', skills:['🔥','💥','🛡️','⚡'], rating:'7.8', views:'3.9k', diff:'medium', tier:'B', desc:'Fire variant of Gemma. Great ignite stacking.' },
+];
+
+const TIER_DATA = [
+  { tier:'S', color:'#e84a4a', builds:['Whirlwind Berserker ⚔️','Ice Storm Nuke ❄️'] },
+  { tier:'A', color:'#f0a050', builds:['Bullet Storm Carry 💨','Bot Army 🤖','Arcane Obliterator ✨'] },
+  { tier:'B', color:'#f0c040', builds:['DOT Spiral Melt 🌀','Rapid Fire Glass Cannon 🔫','Fire Flame Burst 🔥'] },
+  { tier:'C', color:'#4a8ff0', builds:['Shield Bash Moto 🛡️','Temporal Strike Youga ⏩'] },
+];
+
+let state = {
+  hero: 'gemma',
+  slots: [null,null,null,null,null,null],
+  passiveSlots: [null,null],
+  talentPts: 0,
+  talentNodes: {},
+  editingSlot: null,
+  currentPage: 'builder',
+};
+
+// Boot
+function init() {
+  renderHeroes();
+  selectHero('gemma');
+  renderBuildsPage();
+  renderTierPage();
+}
+
+function renderHeroes() {
+  const el = document.getElementById('hero-list');
+  el.innerHTML = HEROES.map(h => `
+    <div class="hero-btn ${state.hero===h.id?'active':''}" onclick="selectHero('${h.id}')">
+      <div class="hero-avatar" style="background:${h.bg};border-color:${h.color}20;">${h.icon}</div>
+      <div class="hero-info">
+        <div class="hero-name">${h.name}</div>
+        <div class="hero-class">${h.label}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectHero(id) {
+  state.hero = id;
+  state.slots = [null,null,null,null,null,null];
+  state.passiveSlots = [null,null];
+  state.talentNodes = {};
+  state.talentPts = 0;
+
+  // Pre-fill a couple skills for the demo
+  const skills = SKILLS_BY_HERO[id];
+  if(skills[0]) state.slots[0] = {...skills[0], supports:['Added Fire','More Duration','Echo']};
+  if(skills[1]) state.slots[1] = {...skills[1], supports:['Faster Cast','Chain Support']};
+  if(skills[2]) state.slots[2] = {...skills[2], supports:[]};
+  if(skills[6]) state.passiveSlots[0] = {...skills[6], supports:[]};
+
+  renderHeroes();
+  renderHeroOverview();
+  renderTraits();
+  renderSkillSlots();
+  renderPassiveSlots();
+  renderStats();
+  renderTalentTree();
+  renderGear();
+  renderPacts();
+}
+
+function renderHeroOverview() {
+  const h = HEROES.find(x=>x.id===state.hero);
+  const el = document.getElementById('hero-overview');
+  el.innerHTML = `
+    <div class="hero-portrait" style="background:${h.bg};border-color:${h.color};">${h.icon}</div>
+    <div class="hero-meta">
+      <h2 style="color:${h.color}">${h.name}</h2>
+      <div class="class-name">${h.label} — ${h.traits[0]}</div>
+      <div class="build-desc">${getBuildDesc(state.hero)}</div>
+    </div>
+    <div class="hero-stats-quick">
+      <div class="qstat"><div class="qstat-val orange">${Math.floor(h.stats.str*140+1200).toLocaleString()}</div><div class="qstat-lbl">DPS</div></div>
+      <div class="qstat"><div class="qstat-val blue">${Math.floor(h.stats.int*90+3400).toLocaleString()}</div><div class="qstat-lbl">Life</div></div>
+      <div class="qstat"><div class="qstat-val green">${Math.floor(h.stats.dex*4+20)}%</div><div class="qstat-lbl">Evasion</div></div>
+    </div>
+  `;
+}
+
+function getBuildDesc(id) {
+  const descs = {
+    gemma:'High burst cold/fire spell damage. Leverage Fusion Energy for devastating combo chains.',
+    rehan:'Close-range melee powerhouse. Stack Rage for massive hit multipliers.',
+    carino:'Ranged precision. Manage ammo types for optimal boss and clear damage.',
+    youga:'Temporal magic with unique DOT synergies. Complex but rewarding.',
+    moto:'Tech-summoner hybrid. Your bots scale with your support skills and gear.',
+    thea:'Pure spell damage with deep talent tree investment. Best ceiling in the game.',
+    iris:'Aggressive mobile gunslinger. Stay mobile, aim accurately, melt bosses.',
+  };
+  return descs[id] || '';
+}
+
+function renderTraits() {
+  const h = HEROES.find(x=>x.id===state.hero);
+  const el = document.getElementById('trait-list');
+  el.innerHTML = h.traits.map((t,i) => `
+    <div class="hero-btn ${i===0?'active':''}" style="padding:8px 10px;">
+      <div style="width:8px;height:8px;border-radius:50%;background:${i===0?'var(--accent)':'var(--border2)'};flex-shrink:0;margin-top:2px;"></div>
+      <div class="hero-info">
+        <div class="hero-name" style="font-size:12px;">${t}</div>
+        <div class="hero-class">${i===0?'Active Trait':'Alt Trait'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSkillSlots() {
+  const el = document.getElementById('skill-slots');
+  el.innerHTML = state.slots.map((s,i) => renderSlot(s, i, false)).join('');
+}
+
+function renderPassiveSlots() {
+  const el = document.getElementById('passive-slots');
+  el.innerHTML = state.passiveSlots.map((s,i) => renderSlot(s, i, true)).join('');
+}
+
+function renderSlot(s, i, isPassive) {
+  if(!s) return `
+    <div class="skill-slot" onclick="${isPassive?`openSkillModal(-${i+100})`:`openSkillModal(${i})`}">
+      <div class="skill-icon empty">➕</div>
+      <span class="empty-slot-text">Click to add ${isPassive?'passive':'active'} skill…</span>
+    </div>
+  `;
+  const tagHtml = s.tags.map(t=>`<span class="tag tag-${t}">${t}</span>`).join('');
+  const supHtml = (s.supports||[]).map(g=>`<span class="support-gem"><span class="gem-icon">💎</span>${g}</span>`).join('');
+  return `
+    <div class="skill-slot filled">
+      <div class="skill-icon" style="font-size:22px;">${s.icon}</div>
+      <div class="skill-details">
+        <div class="skill-name">${s.name}</div>
+        <div class="skill-tags">${tagHtml}</div>
+        <div class="support-row" style="padding:6px 0 0;flex-wrap:wrap;display:flex;gap:4px;">
+          ${supHtml}
+          <span class="add-support" onclick="alert('Support gem picker coming soon!')">+ Support</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <span class="lv-badge">Lv 20</span>
+        <span style="font-size:18px;cursor:pointer;color:var(--text3);" onclick="${isPassive?`clearPassive(${i})`:`clearSlot(${i})`}">✕</span>
+      </div>
+    </div>
+  `;
+}
+
+function clearSlot(i) { state.slots[i]=null; renderSkillSlots(); renderStats(); }
+function clearPassive(i) { state.passiveSlots[i]=null; renderPassiveSlots(); }
+
+function renderStats() {
+  const h = HEROES.find(x=>x.id===state.hero);
+  const filled = state.slots.filter(Boolean).length;
+  const dps = (h.stats.str*140 + h.stats.int*200 + filled*12000).toLocaleString();
+  const life = (h.stats.str*90 + h.stats.dex*40 + 3400).toLocaleString();
+  const es = (h.stats.int*80 + 600).toLocaleString();
+  const html = `
+    <div class="stat-block">
+      <div class="section-header"><div class="section-title">Character Stats</div></div>
+      <div class="stat-group">
+        <div class="stat-row"><span class="stat-label">Life</span><span class="stat-value green">${life}</span></div>
+        <div class="stat-row"><span class="stat-label">Energy Shield</span><span class="stat-value blue">${es}</span></div>
+        <div class="stat-row"><span class="stat-label">Evasion</span><span class="stat-value">${h.stats.dex*4+20}%</span></div>
+        <div class="stat-row"><span class="stat-label">Armor</span><span class="stat-value">${(h.stats.str*60+400).toLocaleString()}</span></div>
+      </div>
+    </div>
+    <div class="stat-block">
+      <div class="section-header"><div class="section-title">Damage</div></div>
+      <div class="stat-group">
+        <div class="stat-row"><span class="stat-label">Total DPS</span><span class="stat-value orange">${dps}</span></div>
+        <div class="stat-row"><span class="stat-label">Crit Chance</span><span class="stat-value">${5+h.stats.dex}%</span></div>
+        <div class="stat-row"><span class="stat-label">Crit Multi</span><span class="stat-value">${150+h.stats.str}%</span></div>
+        <div class="stat-row"><span class="stat-label">Attack Speed</span><span class="stat-value">${(1.2+h.stats.dex*0.02).toFixed(2)}/s</span></div>
+        <div class="stat-row"><span class="stat-label">Cast Speed</span><span class="stat-value">${(1.1+h.stats.int*0.015).toFixed(2)}/s</span></div>
+      </div>
+    </div>
+    <div class="stat-block">
+      <div class="section-header"><div class="section-title">Resistances</div></div>
+      <div class="stat-group">
+        <div class="stat-row"><span class="stat-label">Fire</span><span class="stat-value" style="color:#f06040">75%</span></div>
+        <div class="stat-row"><span class="stat-label">Cold</span><span class="stat-value" style="color:#70b0f0">75%</span></div>
+        <div class="stat-row"><span class="stat-label">Lightning</span><span class="stat-value" style="color:#f0c840">68%</span></div>
+        <div class="stat-row"><span class="stat-label">Chaos</span><span class="stat-value" style="color:#b080f0">35%</span></div>
+      </div>
+    </div>
+  `;
+  ['stats-panel','stats-panel-talents','stats-panel-gear','stats-panel-pact'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = html;
+  });
+}
+
+function renderTalentTree() {
+  const types = ['normal','normal','notable','normal','keystone','normal','notable','normal','normal','normal','notable','normal','normal','keystone','notable','normal','normal','normal','normal','normal'];
+  const labels = ['Vitality','Precision','Iron Will','Agility','Ascendancy','Focus','Power Core','Resilience','Clarity','Might','Master Strike','Endurance','Swift Foot','Godform','Soul Link','Fury','Balance','Insight','Onslaught','Temper'];
+  const html = types.map((t,i)=>`
+    <div class="talent-node ${t} ${state.talentNodes[i]?'allocated':''}" onclick="toggleTalent(${i})">
+      <div class="tooltip">${labels[i]}</div>
+    </div>
+  `).join('');
+  document.getElementById('talent-tree').innerHTML = `<div class="talent-grid">${html}</div>`;
+  document.getElementById('talent-pts').textContent = `${state.talentPts} / 90 points used`;
+}
+
+function toggleTalent(i) {
+  if(state.talentNodes[i]) { delete state.talentNodes[i]; state.talentPts--; }
+  else if(state.talentPts < 90) { state.talentNodes[i]=true; state.talentPts++; }
+  renderTalentTree(); renderStats();
+}
+
+function renderGear() {
+  const items = GEAR_ITEMS[state.hero] || [];
+  const el = document.getElementById('gear-grid');
+  el.innerHTML = GEAR_SLOTS.map((slot,i) => {
+    const item = items[i];
+    if(item) return `
+      <div class="gear-slot filled">
+        <div class="gear-slot-icon">${slot.icon}</div>
+        <div class="gear-slot-name" style="color:var(--text3)">${slot.name}</div>
+        <div class="gear-slot-item rarity-${item.rarity}">${item.name}</div>
+        <div class="gear-slot-affix">${item.affixes}</div>
+      </div>
+    `;
+    return `
+      <div class="gear-slot" onclick="alert('Item database coming soon!')">
+        <div class="gear-slot-icon" style="opacity:0.3">${slot.icon}</div>
+        <div class="gear-slot-name">${slot.name}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPacts() {
+  const el = document.getElementById('pact-grid');
+  el.innerHTML = PACTSPIRITS.map(p=>`
+    <div class="pact-slot filled">
+      <div class="pact-icon">${p.icon}</div>
+      <div class="pact-name">${p.name}</div>
+      <div class="pact-bonus">${p.bonus}</div>
+    </div>
+  `).join('') + `
+    <div class="pact-slot" onclick="alert('Pactspirit database coming soon!')">
+      <div class="pact-icon" style="opacity:0.2">👻</div>
+      <div style="font-size:11px;color:var(--text3)">Add Pactspirit</div>
+    </div>
+    <div class="pact-slot" onclick="alert('Pactspirit database coming soon!')">
+      <div class="pact-icon" style="opacity:0.2">👻</div>
+      <div style="font-size:11px;color:var(--text3)">Add Pactspirit</div>
+    </div>
+  `;
+}
+
+function openSkillModal(slotIdx) {
+  state.editingSlot = slotIdx;
+  renderSkillPicker('');
+  document.getElementById('skill-modal').classList.add('open');
+  document.getElementById('skill-search').value = '';
+}
+function closeModal() { document.getElementById('skill-modal').classList.remove('open'); }
+function filterSkills() { renderSkillPicker(document.getElementById('skill-search').value); }
+
+function renderSkillPicker(query) {
+  const skills = SKILLS_BY_HERO[state.hero] || [];
+  const filtered = skills.filter(s=>s.name.toLowerCase().includes(query.toLowerCase()));
+  document.getElementById('skill-picker-grid').innerHTML = filtered.map(s=>`
+    <div class="skill-pick-btn" onclick="pickSkill('${s.id}')">
+      <div class="sp-icon">${s.icon}</div>
+      <div class="sp-name">${s.name}</div>
+      <div class="sp-type">${s.tags[0]||''}</div>
+    </div>
+  `).join('');
+}
+
+function pickSkill(sid) {
+  const skill = SKILLS_BY_HERO[state.hero].find(s=>s.id===sid);
+  if(!skill) return;
+  const idx = state.editingSlot;
+  if(idx >= 0 && idx < 6) {
+    state.slots[idx] = {...skill, supports:[]};
+    renderSkillSlots();
+  } else if(idx < 0) {
+    const pi = Math.abs(idx)-100;
+    state.passiveSlots[pi] = {...skill, supports:[]};
+    renderPassiveSlots();
+  }
+  renderStats();
+  closeModal();
+}
+
+function switchTab(el, tabId) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-skills','tab-talents','tab-gear','tab-pact'].forEach(id=>{
+    const t = document.getElementById(id);
+    if(t) t.style.display = id===tabId ? 'block' : 'none';
+  });
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const map = {builder:0,builds:1,tier:2};
+  const links = document.querySelectorAll('.nav-link');
+  if(links[map[page]]) links[map[page]].classList.add('active');
+}
+
+function toggleVia(el) {
+  el.parentElement.querySelectorAll('.via-badge').forEach(b=>b.classList.remove('active-via'));
+  el.classList.add('active-via');
+}
+
+function renderBuildsPage() {
+  const grid = document.getElementById('builds-grid');
+  grid.innerHTML = SAMPLE_BUILDS.map(b => {
+    const h = HEROES.find(x=>x.id===b.hero);
+    const skillIcons = b.skills.map(s=>`<span class="build-card-skill">${s}</span>`).join('');
+    return `
+      <div class="build-card" onclick="loadBuild('${b.hero}')">
+        <div class="build-card-top">
+          <div class="build-card-avatar" style="background:${h?.bg};border-color:${h?.color}20;">${h?.icon}</div>
+          <div class="build-card-meta">
+            <div class="build-card-name">${b.name}</div>
+            <div class="build-card-class">${h?.name} — ${b.class}</div>
+          </div>
+          <span class="diff-badge diff-${b.diff}">${b.diff}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text3);">${b.desc}</div>
+        <div class="build-card-skills">${skillIcons}</div>
+        <div class="build-card-footer">
+          <div class="build-card-stats">
+            <div class="build-stat">Tier <span style="color:${b.tier==='S'?'var(--red)':b.tier==='A'?'var(--accent2)':'var(--gold)'}">${b.tier}</span></div>
+            <div class="build-stat">Rating <span>${b.rating}</span></div>
+          </div>
+          <div class="views">👁 ${b.views} views</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadBuild(heroId) {
+  selectHero(heroId);
+  showPage('builder');
+}
+
+function renderTierPage() {
+  const el = document.getElementById('tier-list-content');
+  el.innerHTML = TIER_DATA.map(row=>`
+    <div style="display:flex;align-items:stretch;gap:16px;margin-bottom:12px;">
+      <div style="width:56px;flex-shrink:0;background:${row.color}22;border:1px solid ${row.color}44;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:${row.color}">${row.tier}</div>
+      <div style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        ${row.builds.map(b=>`<span style="background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:6px 14px;font-size:13px;font-weight:500;cursor:pointer;" onmouseover="this.style.borderColor='${row.color}'" onmouseout="this.style.borderColor=''">${b}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('skill-modal').addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+
+init();
+</script>
+</body>
+</html>
